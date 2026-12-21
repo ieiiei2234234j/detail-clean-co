@@ -1,3 +1,18 @@
+const MODE_LABELS = {
+  consult: 'Консультация',
+  clean: 'Клининг',
+  detail: 'Детейлинг',
+};
+
+function normalizeByPhone(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  const local = digits.startsWith('375') ? digits.slice(3) : digits;
+  if (!/^(25|29|33|44)\d{7}$/.test(local)) {
+    return null;
+  }
+  return `+375 (${local.slice(0, 2)}) ${local.slice(2, 5)}-${local.slice(5, 7)}-${local.slice(7, 9)}`;
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
@@ -11,16 +26,29 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
-    const name = String(body.name || '').trim().slice(0, 80);
-    const phone = String(body.phone || '').trim().slice(0, 40);
-    const slot = String(body.slot || 'Сегодня').trim().slice(0, 40);
-    const zone = String(body.zone || 'Столбцы').trim().slice(0, 60);
-    const summary = String(body.summary || 'Заявка с сайта').trim().slice(0, 300);
-    const price = String(body.price || '—').trim().slice(0, 40);
-    const details = String(body.details || '').trim().slice(0, 800);
+    const rawMode = String(body.mode || 'consult').trim().toLowerCase();
+    const mode = MODE_LABELS[rawMode] ? rawMode : 'consult';
+    const modeLabel = MODE_LABELS[mode];
 
-    if (!name || phone.replace(/\D/g, '').length < 7) {
-      return res.status(400).json({ ok: false, error: 'Укажите имя и корректный телефон' });
+    const name = String(body.name || '').trim().slice(0, 80);
+    const phone = normalizeByPhone(body.phone);
+    const slot = String(body.slot || 'Сегодня').trim().slice(0, 60);
+    const zone = String(body.zone || 'Столбцы').trim().slice(0, 60);
+    const summary = String(
+      body.summary || (mode === 'consult' ? 'Консультация по услугам' : 'Заявка с сайта')
+    ).trim().slice(0, 300);
+    const price = String(
+      body.price || (mode === 'consult' ? 'Без расчёта' : '—')
+    ).trim().slice(0, 40);
+    const details = String(
+      body.details || (mode === 'consult' ? 'Режим: консультация' : '')
+    ).trim().slice(0, 800);
+
+    if (!name || !phone) {
+      return res.status(400).json({
+        ok: false,
+        error: 'Укажите имя и корректный номер (+375 25/29/33/44 XXX-XX-XX)',
+      });
     }
 
     const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -34,10 +62,11 @@ export default async function handler(req, res) {
     const lines = [
       '🟡 Новая заявка — Detail & Clean Co.',
       '',
+      `📌 Формат: ${modeLabel}`,
       `👤 Имя: ${name}`,
       `📞 Телефон: ${phone}`,
       `📍 Зона: ${zone}`,
-      `🗓 Слот: ${slot}`,
+      `🗓 Дата: ${slot}`,
       `🧼 Услуга: ${summary}`,
       `💰 Ориентир: ${price}`,
     ];
@@ -65,6 +94,7 @@ export default async function handler(req, res) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           date: new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Minsk' }),
+          mode: modeLabel,
           name,
           phone,
           zone,
