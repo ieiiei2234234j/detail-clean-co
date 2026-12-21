@@ -826,7 +826,7 @@ img{max-width:100%;display:block}
 
 <div class="floating">
   <a href="tel:+375257141350" class="float-btn phone" aria-label="Позвонить"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
-  <a href="https://t.me/" target="_blank" rel="noopener" class="float-btn tg" aria-label="Telegram"><svg viewBox="0 0 24 24"><path d="M21.9 4.3l-3.2 15.1c-.2 1-.9 1.2-1.9.8l-5.2-3.8-2.5 2.4c-.3.3-.5.5-1 .5l.4-5.2 9.5-8.6c.4-.4-.1-.6-.6-.2L7.7 13.1 2.6 11.5c-1.1-.3-1.1-1.1.2-1.6L20.6 3c.9-.3 1.7.2 1.3 1.3z"/></svg></a>
+  <a href="https://t.me/SLVBY" target="_blank" rel="noopener" class="float-btn tg" aria-label="Telegram"><svg viewBox="0 0 24 24"><path d="M21.9 4.3l-3.2 15.1c-.2 1-.9 1.2-1.9.8l-5.2-3.8-2.5 2.4c-.3.3-.5.5-1 .5l.4-5.2 9.5-8.6c.4-.4-.1-.6-.6-.2L7.7 13.1 2.6 11.5c-1.1-.3-1.1-1.1.2-1.6L20.6 3c.9-.3 1.7.2 1.3 1.3z"/></svg></a>
   <a href="https://www.instagram.com/detailandcleanco" target="_blank" rel="noopener" class="float-btn ig" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.3 2.2.5.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .5 2.2.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 1.2-.3 1.8-.5 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.5-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.3-2.2-.5-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.5-2.2-.1-1.3-.1-1.7-.1-4.9s0-3.6.1-4.9c.1-1.2.3-1.8.5-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.5 1.3-.1 1.7-.1 4.9-.1zM12 7a5 5 0 100 10 5 5 0 000-10zm0 8.2a3.2 3.2 0 110-6.4 3.2 3.2 0 010 6.4zm5.2-8.4a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4z"/></svg></a>
 </div>
 
@@ -877,7 +877,7 @@ img{max-width:100%;display:block}
     <div class="modal-ok" id="modalOk">
       <h3>Заявка принята!</h3>
       <p id="modalOkText">Мы уже получили ваши контакты и скоро свяжемся для подтверждения.</p>
-      <a id="tgPhotoLink" href="https://t.me/" target="_blank" rel="noopener" class="btn-outline" style="margin-top:14px">Отправить фото в Telegram</a>
+      <a id="tgPhotoLink" href="https://t.me/SLVBY" target="_blank" rel="noopener" class="btn-outline" style="margin-top:14px">Отправить фото в Telegram</a>
     </div>
   </div>
 </div>
@@ -1273,7 +1273,7 @@ orderForm.addEventListener('submit', async (e)=>{
     `Здравствуйте! Заявка Detail & Clean Co.\nИмя: ${payload.name}\nТелефон: ${payload.phone}\nУслуга: ${payload.summary}\nОриентир: ${payload.price}\nЗона: ${payload.zone}\nСлот: ${payload.slot}\nХочу приложить фото.`
   );
   const tgLink = document.getElementById('tgPhotoLink');
-  tgLink.href = TG_USERNAME ? `https://t.me/${TG_USERNAME}?text=${tgText}` : 'https://t.me/';
+  tgLink.href = TG_USERNAME ? `https://t.me/SLVBY${TG_USERNAME}?text=${tgText}` : 'https://t.me/SLVBY';
 
   modalFormWrap.style.display = 'none';
   modalOkText.textContent = sent
