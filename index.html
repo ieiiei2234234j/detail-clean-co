@@ -24,7 +24,7 @@
   --safe-right:env(safe-area-inset-right, 0px);
   --tg-safe-top:0px;
   --tg-safe-bottom:0px;
-  --header-h:68px;
+  --header-h:88px;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
@@ -48,18 +48,21 @@ img{max-width:100%;display:block}
   background:#FFFFFF;border-bottom:1px solid var(--line);box-shadow:0 2px 12px rgba(16,32,48,.04);
   overflow:visible;
 }
-.brand{display:flex;align-items:center;flex:1 1 auto;min-width:0;height:54px;overflow:visible}
+.brand{display:flex;align-items:center;flex:1 1 auto;min-width:0;height:78px;overflow:visible}
 .brand-logo{
-  height:50px;width:auto;max-width:100%;
+  height:100%;width:auto;max-width:100%;
   object-fit:contain;object-position:left center;display:block;background:transparent;
-  transform:scale(1.18);transform-origin:left center;will-change:transform;
+  transform:none;
 }
-@media(max-width:759px){.brand{max-width:calc(100vw - 68px)}.brand-logo{height:46px;transform:scale(1.12)}}
+@media(max-width:759px){
+  .brand{max-width:calc(100vw - 64px);height:78px}
+  .brand-logo{height:78px;max-width:100%}
+}
 @media(min-width:760px){
-  :root{--header-h:78px}
-  .header{padding:calc(6px + var(--safe-top) + var(--tg-safe-top)) 22px 8px}
-  .brand{height:64px}
-  .brand-logo{height:64px;transform:scale(1.28)}
+  :root{--header-h:96px}
+  .header{padding:calc(6px + var(--tg-safe-top)) 22px 6px}
+  .brand{height:84px}
+  .brand-logo{height:84px;max-width:420px;transform:none}
 }
 .header-right{display:none;align-items:center;gap:16px;flex-shrink:0}
 .header-phone{font-size:14px;font-weight:700;color:var(--text);white-space:nowrap}
