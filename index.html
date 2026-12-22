@@ -146,9 +146,10 @@ img{max-width:100%;display:block}
 }
 @media(min-width:760px){.ba-stage{height:300px}}
 .ba-layer{
-  position:absolute;inset:-18px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;
+  position:absolute;inset:0;padding:22px;display:flex;flex-direction:column;justify-content:space-between;
   transform:translate3d(0,var(--py),0);transition:transform .12s ease-out;
 }
+.ba-copy{position:relative;z-index:2;max-width:min(440px,100%)}
 .ba-after{
   background:linear-gradient(135deg,#0B1B3A 0%,#132E63 58%,#1F4B99 100%),
              radial-gradient(circle at 82% 24%,rgba(255,225,26,.28),transparent 48%);
@@ -519,7 +520,15 @@ body.is-tg-app .floating{display:none!important}
               <p id="baBeforeDesc">Следы кофе, дорожная пыль на порогах и тусклая обивка.</p>
             </div>
           </div>
-          <div class="ba-divider"><div class="ba-handle" aria-hidden="true">↔</div></div>
+          <div class="ba-divider">
+  <div class="ba-handle" aria-hidden="true">
+    <svg viewBox="0 0 28 16" fill="none" xmlns="http://www.w3.org/2000/svg" width="22" height="14">
+      <path d="M7 3L2 8L7 13" stroke="#0B1B3A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M21 3L26 8L21 13" stroke="#0B1B3A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M3.5 8H24.5" stroke="#0B1B3A" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+  </div>
+</div>
         </div>
         <div class="ba-hint">
           <span>Свайп влево/вправо для сравнения</span>
@@ -1445,18 +1454,24 @@ function renderSlots(){
 const orderPhone = document.getElementById('orderPhone');
 const phoneErr = document.getElementById('phoneErr');
 
-function formatByPhoneInput(raw){
-  let digits = String(raw || '').replace(/\D/g, '');
-  if(digits.startsWith('375')) digits = digits.slice(3);
-  digits = digits.slice(0, 9);
-  if(!digits) return '';
+let lastPhoneDigits = '';
+
+function digitsToByPhone(digits){
+  const d = digits.slice(0, 9);
+  if(!d) return '';
   let out = '+375';
-  if(digits.length > 0) out += ' (' + digits.slice(0, 2);
-  if(digits.length >= 2) out += ')';
-  if(digits.length > 2) out += ' ' + digits.slice(2, 5);
-  if(digits.length > 5) out += '-' + digits.slice(5, 7);
-  if(digits.length > 7) out += '-' + digits.slice(7, 9);
+  if(d.length > 0) out += ' (' + d.slice(0, 2);
+  if(d.length >= 2) out += ')';
+  if(d.length > 2) out += ' ' + d.slice(2, 5);
+  if(d.length > 5) out += '-' + d.slice(5, 7);
+  if(d.length > 7) out += '-' + d.slice(7, 9);
   return out;
+}
+
+function extractLocalDigits(raw){
+  let d = String(raw || '').replace(/\D/g, '');
+  if(d.startsWith('375')) d = d.slice(3);
+  return d.slice(0, 9);
 }
 
 function isValidByPhone(val){
@@ -1465,11 +1480,16 @@ function isValidByPhone(val){
   return /^(25|29|33|44)\d{7}$/.test(local);
 }
 
-orderPhone.addEventListener('input', ()=>{
-  orderPhone.value = formatByPhoneInput(orderPhone.value);
+orderPhone.addEventListener('input', (e)=>{
+  let d = extractLocalDigits(orderPhone.value);
+  const isDeleting = e.inputType && e.inputType.startsWith('delete');
+  if(isDeleting && d.length >= lastPhoneDigits.length && lastPhoneDigits.length > 0){
+    d = lastPhoneDigits.slice(0, -1);
+  }
+  lastPhoneDigits = d;
+  orderPhone.value = digitsToByPhone(d);
   phoneErr.textContent = '';
 });
-
 /* МОДАЛЬНОЕ ОКНО + РЕЖИМЫ + ОТПРАВКА НА /api/order */
 const orderModal = document.getElementById('orderModal');
 const modalClose = document.getElementById('modalClose');
@@ -1514,6 +1534,7 @@ document.querySelectorAll('#modalModes .modal-mode').forEach(btn=>{
 function openOrderModal(mode){
   modalFormWrap.style.display = 'block'; modalOk.style.display = 'none'; orderForm.reset();
   phoneErr.textContent = '';
+    lastPhoneDigits = '';
   renderSlots();
   if(mode === 'consult' || mode === 'clean' || mode === 'detail'){
     modalMode = mode;
@@ -1529,7 +1550,7 @@ orderModal.addEventListener('click', (e)=>{ if(e.target === orderModal) orderMod
 orderForm.addEventListener('submit', async (e)=>{
   e.preventDefault();
   const nameVal = document.getElementById('orderName').value.trim();
-  const phoneVal = formatByPhoneInput(orderPhone.value);
+    const phoneVal = digitsToByPhone(extractLocalDigits(orderPhone.value));
   orderPhone.value = phoneVal;
 
   if(!nameVal){
@@ -1599,7 +1620,7 @@ const baScenes = {
 let baDragging = false;
 function setBaPos(clientX){
   const r = baStage.getBoundingClientRect();
-  const pct = Math.min(92, Math.max(8, ((clientX - r.left) / r.width) * 100));
+    const pct = Math.min(100, Math.max(0, ((clientX - r.left) / r.width) * 100));
   baStage.style.setProperty('--pos', pct.toFixed(1) + '%');
   baPct.textContent = Math.round(pct) + '%';
 }
