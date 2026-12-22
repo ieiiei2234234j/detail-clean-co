@@ -258,6 +258,10 @@ body.is-tg-app .header{
 .quiz-actions{display:flex;gap:8px;flex-wrap:wrap}
 .quiz-reset{padding:12px 14px;border-radius:12px;border:1px solid var(--line-strong);background:#fff;font-size:12px;font-weight:700;color:var(--muted)}
   .quiz-result[hidden],.quiz-reset[hidden]{display:none}
+    .quiz-opt{transition:background .18s ease,color .18s ease,border-color .18s ease,transform .12s ease}
+  .quiz-opt:active{transform:scale(.98)}
+  .quiz-q,.quiz-opts,.quiz-result{transition:opacity .22s ease,transform .22s ease}
+  .quiz-card.is-switching .quiz-q,.quiz-card.is-switching .quiz-opts,.quiz-card.is-switching .quiz-result{opacity:0;transform:translateY(6px)}
 /* CALC */
 .calc{background:#fff;border:1px solid var(--line);border-radius:26px;padding:18px;box-shadow:var(--shadow-sm)}
 @media(min-width:760px){.calc{padding:24px}}
