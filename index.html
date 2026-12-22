@@ -49,7 +49,7 @@ img{max-width:100%;display:block}
   overflow:visible;
 }
 body.is-tg-app .header{
-  padding-top:calc(var(--tg-safe-top) + 24px);
+  padding-top:calc(var(--tg-safe-top) + 26px);
   padding-bottom:8px;
   min-height:0;
 }
@@ -429,7 +429,7 @@ body.is-tg-app .floating{display:none!important}
 .float-btn.tg svg,.float-btn.ig svg{fill:var(--ym)}
 
 /* BOTTOM */
-.bottom{position:fixed;bottom:0;left:0;right:0;z-index:80;padding:10px 12px calc(14px + var(--safe-bottom) + var(--tg-safe-bottom));background:rgba(255,255,255,.95);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;gap:10px}
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:80;padding:10px 12px calc(env(safe-area-inset-bottom, 0px) + 4px);background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;gap:10px}
 .bottom button{flex:1;padding:14px 10px;border-radius:16px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .bottom .b-calc{background:var(--dark);border:1px solid var(--dark-line);color:var(--ym);box-shadow:var(--dark-glow)}
 .bottom .b-order{background:var(--ym);border:none;color:var(--ym-ink);box-shadow:var(--ym-glow)}
