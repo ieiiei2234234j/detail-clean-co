@@ -48,6 +48,10 @@ img{max-width:100%;display:block}
   background:#FFFFFF;border-bottom:1px solid var(--line);box-shadow:0 2px 12px rgba(16,32,48,.04);
   overflow:visible;
 }
+body.is-tg-app .header{
+  padding-top:calc(58px + var(--safe-top));
+  min-height:calc(126px + var(--safe-top));
+}
 .brand{
   display:flex;align-items:center;flex:1 1 auto;min-width:0;
   height:88px;max-width:calc(100vw - 74px);overflow:hidden;
@@ -60,6 +64,7 @@ img{max-width:100%;display:block}
 @media(min-width:760px){
   :root{--header-h:104px}
   .header{padding:calc(6px + var(--tg-safe-top)) 22px 6px}
+  body.is-tg-app .header{padding-top:calc(16px + var(--safe-top));min-height:0}
   .brand{height:96px;max-width:520px}
   .brand-logo{transform:scale(1.15)}
 }
