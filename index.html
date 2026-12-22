@@ -257,7 +257,7 @@ body.is-tg-app .header{
 .quiz-result small{color:var(--muted);font-size:12px}
 .quiz-actions{display:flex;gap:8px;flex-wrap:wrap}
 .quiz-reset{padding:12px 14px;border-radius:12px;border:1px solid var(--line-strong);background:#fff;font-size:12px;font-weight:700;color:var(--muted)}
-
+  .quiz-result[hidden],.quiz-reset[hidden]{display:none}
 /* CALC */
 .calc{background:#fff;border:1px solid var(--line);border-radius:26px;padding:18px;box-shadow:var(--shadow-sm)}
 @media(min-width:760px){.calc{padding:24px}}
@@ -622,21 +622,24 @@ body.is-tg-app .floating{display:none!important}
         <div class="section-sub">3 коротких вопроса — соберём подходящий сценарий и подставим его в калькулятор.</div>
       </div>
       <div class="quiz-card">
-        <div class="quiz-top">
-          <span class="quiz-pill" id="quizStepLabel">Шаг 1 из 3</span>
-          <button type="button" class="quiz-reset" id="quizReset">Сбросить</button>
+              <div class="quiz-top">
+        <span class="quiz-pill" id="quizStepLabel">Шаг 1 из 3</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="quiz-reset" id="quizBack" hidden>Назад</button>
+          <button type="button" class="quiz-reset" id="quizReset" hidden>Сбросить</button>
         </div>
-        <div class="quiz-q" id="quizQuestion">Что нужно привести в порядок?</div>
-        <div class="quiz-opts" id="quizOpts"></div>
-        <div class="quiz-result">
-          <div>
-            <b id="quizRecTitle">Генеральная уборка квартиры (50 м²)</b>
-            <small id="quizRecMeta">Примерно 5–7 ч • можно подставить в расчёт</small>
-          </div>
-          <div class="quiz-actions">
-            <button type="button" class="btn-main" style="width:auto;margin:0;padding:12px 16px;font-size:13px;border-radius:12px" id="quizApply">Подставить в калькулятор</button>
-          </div>
+      </div>
+      <div class="quiz-q" id="quizQuestion">Что нужно привести в порядок?</div>
+      <div class="quiz-opts" id="quizOpts"></div>
+      <div class="quiz-result" id="quizResult" hidden>
+        <div>
+          <b id="quizRecTitle"></b>
+          <small id="quizRecMeta"></small>
         </div>
+        <div class="quiz-actions">
+          <button type="button" class="btn-main" style="width:auto;margin:0;padding:12px 16px;font-size:13px;border-radius:12px" id="quizApply">Подставить в калькулятор</button>
+        </div>
+      </div>
       </div>
     </div>
   </section>
@@ -1306,7 +1309,8 @@ let quizIndex = 0;
 
 function renderQuiz(){
   const step = quizSteps[quizIndex];
-  document.getElementById('quizStepLabel').textContent = `Шаг ${quizIndex + 1} из ${quizSteps.length}`;
+  document.getElementById('quizStepLabel').textContent = `Шаг ${quizIndex + 1} из ${
+  Steps.length}`;
   document.getElementById('quizQuestion').textContent = step.q;
   const optsEl = document.getElementById('quizOpts');
   optsEl.innerHTML = '';
