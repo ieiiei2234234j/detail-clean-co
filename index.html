@@ -1304,38 +1304,107 @@ const quizSteps = [
   { q:'Какая сейчас ситуация?', key:'state', opts:[{id:'support',label:'Освежить порядок'},{id:'general',label:'Глубокая уборка / химчистка'},{id:'repair',label:'После ремонта или стройки'}] },
   { q:'Есть животные, дети или сложные пятна?', key:'extra', opts:[{id:'none',label:'Нет, всё обычно'},{id:'hard',label:'Да, нужны допы и пятновывод'}] }
 ];
-const quizState = { target:'flat', state:'general', extra:'none' };
+const quizState = { target: null, state: null, extra: null, completed: false };
 let quizIndex = 0;
 
-function renderQuiz(){
+function getQuizRecommendation() {
+  const isCar = quizState.target === 'car';
+  if (isCar) {
+    const hard = quizState.extra === 'hard';
+    return {
+      title: hard ? 'Детейлинг: мойка кузова + химчистка салона' : 'Детейлинг: мойка кузова',
+      meta: hard ? 'Примерно 4–5 ч • легковой от 200 BYN' : 'Примерно 1–2 ч • легковой от 20 BYN'
+    };
+  }
+  const stateMap = {
+    support: 'Поддерживающая уборка',
+    general: 'Генеральная уборка',
+    repair: 'Уборка после ремонта',
+    after_repair: 'Уборка после ремонта'
+  };
+  const targetMap = { flat: 'квартира', house: 'дом / коттедж' };
+  const title = `${stateMap[quizState.state] || 'Уборка'} (${targetMap[quizState.target] || 'объект'})`;
+  const meta = quizState.state === 'repair' || quizState.state === 'after_repair'
+    ? 'Примерно 7–10 ч • от 5,5 BYN/м²'
+    : quizState.extra === 'hard'
+      ? 'Примерно 6–9 ч • подставим базовый расчёт'
+      : 'Примерно 4–7 ч • подставим 50 м² или 2-комн.';
+  return { title, meta };
+}
+
+function renderQuiz() {
   const step = quizSteps[quizIndex];
-  document.getElementById('quizStepLabel').textContent = `Шаг ${quizIndex + 1} из ${
-  Steps.length}`;
-  document.getElementById('quizQuestion').textContent = step.q;
+  if (!step) return;
+
+  const stepLabel = document.getElementById('quizStepLabel');
+  const questionEl = document.getElementById('quizQuestion');
   const optsEl = document.getElementById('quizOpts');
-  optsEl.innerHTML = '';
-  step.opts.forEach(opt=>{
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'quiz-opt' + (quizState[step.key] === opt.id ? ' active' : '');
-    btn.textContent = opt.label;
-    btn.onclick = ()=>{ quizState[step.key] = opt.id; if(quizIndex < quizSteps.length - 1) quizIndex++; renderQuiz(); };
-    optsEl.appendChild(btn);
-  });
-  const titleEl = document.getElementById('quizRecTitle');
-  const metaEl = document.getElementById('quizRecMeta');
-  if(quizState.target === 'car'){
-    const full = quizState.state !== 'support' || quizState.extra === 'hard';
-    titleEl.textContent = full ? 'Детейлинг: мойка кузова + химчистка салона' : 'Детейлинг: мойка кузова';
-    metaEl.textContent = full ? 'Примерно 4–5 ч • легковой от 200 BYN' : 'Примерно 1–2 ч • легковой от 20 BYN';
-  } else {
-    const mapService = { support:'Поддерживающая', general:'Генеральная', repair:'После ремонта' };
-    const mapObj = { flat:'квартира', house:'дом / коттедж' };
-    titleEl.textContent = `${mapService[quizState.state]} уборка (${mapObj[quizState.target]})${quizState.extra === 'hard' ? ' + сложные загрязнения' : ''}`;
-    metaEl.textContent = quizState.state === 'repair' ? 'Примерно 7–10 ч • от 5,5 BYN/м²' : 'Примерно 4–7 ч • подставим 50 м² или 2-комн.';
+  const backBtn = document.getElementById('quizBack');
+  const resetBtn = document.getElementById('quizReset');
+  const resultEl = document.getElementById('quizResult');
+
+  if (stepLabel) stepLabel.textContent = `Шаг ${quizIndex + 1} из ${quizSteps.length}`;
+  if (questionEl) questionEl.textContent = step.q;
+
+  const hasChoice = Boolean(quizState.target || quizState.state || quizState.extra || quizState.completed);
+  if (backBtn) backBtn.hidden = quizIndex === 0 && !quizState.completed;
+  if (resetBtn) resetBtn.hidden = !hasChoice;
+
+  if (optsEl) {
+    optsEl.innerHTML = '';
+    step.opts.forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quiz-opt' + (!quizState.completed && quizState[step.key] === opt.id ? ' active' : '');
+      btn.textContent = opt.label;
+      btn.addEventListener('click', () => {
+        quizState[step.key] = opt.id;
+        quizState.completed = false;
+        if (quizIndex < quizSteps.length - 1) {
+          quizIndex++;
+        } else {
+          quizState.completed = true;
+        }
+        renderQuiz();
+      });
+      optsEl.appendChild(btn);
+    });
+  }
+
+  if (resultEl) {
+    if (quizState.completed) {
+      const rec = getQuizRecommendation();
+      const titleEl = document.getElementById('quizRecTitle');
+      const metaEl = document.getElementById('quizRecMeta');
+      if (titleEl) titleEl.textContent = rec.title;
+      if (metaEl) metaEl.textContent = rec.meta;
+      resultEl.hidden = false;
+    } else {
+      resultEl.hidden = true;
+    }
   }
 }
-document.getElementById('quizReset').onclick = ()=>{ quizState.target='flat'; quizState.state='general'; quizState.extra='none'; quizIndex=0; renderQuiz(); };
+
+document.getElementById('quizBack')?.addEventListener('click', () => {
+  if (quizState.completed) {
+    quizState.completed = false;
+    renderQuiz();
+    return;
+  }
+  if (quizIndex > 0) {
+    quizIndex--;
+    renderQuiz();
+  }
+});
+
+document.getElementById('quizReset')?.addEventListener('click', () => {
+  quizState.target = null;
+  quizState.state = null;
+  quizState.extra = null;
+  quizState.completed = false;
+  quizIndex = 0;
+  renderQuiz();
+});
 document.getElementById('quizApply').onclick = ()=>{
   if(quizState.target === 'car'){
     setCalcMode('detail'); detWash.checked = true; detInterior.checked = quizState.state !== 'support' || quizState.extra === 'hard';
