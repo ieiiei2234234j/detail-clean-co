@@ -44,7 +44,7 @@ img{max-width:100%;display:block}
 .header{
   position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:8px;
   min-height:calc(var(--header-h) + var(--safe-top) + var(--tg-safe-top));
-  padding:calc(6px + var(--safe-top) + var(--tg-safe-top)) 12px 6px;
+    padding:calc(4px + var(--tg-safe-top)) 12px 6px;
   background:#FFFFFF;border-bottom:1px solid var(--line);box-shadow:0 2px 12px rgba(16,32,48,.04);
   overflow:visible;
 }
@@ -57,7 +57,7 @@ img{max-width:100%;display:block}
 @media(max-width:759px){.brand{max-width:calc(100vw - 68px)}.brand-logo{height:46px;transform:scale(1.12)}}
 @media(min-width:760px){
   :root{--header-h:78px}
-  .header{padding:calc(8px + var(--safe-top) + var(--tg-safe-top)) 22px 8px}
+  .header{padding:calc(6px + var(--safe-top) + var(--tg-safe-top)) 22px 8px}
   .brand{height:64px}
   .brand-logo{height:64px;transform:scale(1.28)}
 }
@@ -994,7 +994,7 @@ const TG_USERNAME = 'SLVBY';
       const top2 = (tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) || 0;
       const bot1 = (tg.safeAreaInset && tg.safeAreaInset.bottom) || 0;
       const bot2 = (tg.contentSafeAreaInset && tg.contentSafeAreaInset.bottom) || 0;
-      const totalTop = Math.max(top1 + top2, document.body.classList.contains('is-tg-app') ? 54 : 0);
+            const totalTop = Math.max(top1, top2);
       document.documentElement.style.setProperty('--tg-safe-top', totalTop + 'px');
       document.documentElement.style.setProperty('--tg-safe-bottom', (bot1 + bot2) + 'px');
     };
