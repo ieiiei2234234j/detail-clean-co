@@ -49,7 +49,8 @@ img{max-width:100%;display:block}
   overflow:visible;
 }
 body.is-tg-app .header{
-  padding-top:calc(var(--tg-safe-top) + 4px);
+  padding-top:calc(var(--tg-safe-top) + 12px);
+  padding-bottom:8px;
   min-height:0;
 }
 .brand{
@@ -93,7 +94,7 @@ body.is-tg-app .header{
 @media(min-width:760px){.nav-drawer{display:none!important}}
 
 /* SCROLL PROGRESS */
-.scroll-progress{position:sticky;top:calc(var(--header-h) + var(--safe-top) + var(--tg-safe-top));z-index:59;height:3px;width:100%;background:rgba(11,27,58,.08)}
+.scroll-progress{position:fixed;left:0;right:0;top:calc(var(--header-real-h, 88px) - 1px);z-index:65;height:3px;width:100%;background:transparent;pointer-events:none}
 .scroll-progress span{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--ym-deep),var(--ym));transition:width .08s linear}
 
 /* HERO */
