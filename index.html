@@ -1693,7 +1693,7 @@ function openOrderModal(mode){
   modalFormWrap.style.display = 'block'; modalOk.style.display = 'none'; orderForm.reset();
   phoneErr.textContent = '';
     lastPhoneDigits = '';
-  
+  fillOrderDates();
   if(mode === 'consult' || mode === 'clean' || mode === 'detail'){
     modalMode = mode;
   } else {
@@ -1727,21 +1727,23 @@ orderForm.addEventListener('submit', async (e)=>{
   submitBtn.disabled = true; submitBtn.textContent = 'Отправляем...';
 
   const zone = document.getElementById('orderZone').value;
+  const dateVal = document.getElementById('orderDateSelect')?.value || '';
   const details = modalMode === 'consult'
     ? 'Режим: консультация (без обязательного расчёта)'
     : (modalMode === 'detail' ? detailTime.textContent : calcTime.textContent);
 
   const payload = {
-    mode: modalMode,
-    name: nameVal,
-    phone: phoneVal,
-    zone,
-    slot: selectedSlot,
-    summary: mSummaryText.textContent,
-    price: mSummaryPrice.textContent,
-    details,
-    website: document.getElementById('orderWebsite').value
-  };
+  mode: modalMode,
+  name: nameVal,
+  phone: phoneVal,
+  zone,
+  date: dateVal,
+  slot: dateVal,
+  summary: document.getElementById('orderSummaryTitle')?.textContent.trim() || '',
+  price: document.getElementById('orderSummaryMeta')?.textContent.trim() || '',
+  details,
+  website: document.getElementById('orderWebsite').value
+};
 
   let sent = false;
   try{
