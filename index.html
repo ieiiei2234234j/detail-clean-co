@@ -1669,27 +1669,31 @@ function syncModalModeSummary(){
     if(detPresale.checked) parts.push('Предпродажная подготовка');
     const carLabel = carType.options[carType.selectedIndex].text;
     const rawPrice = document.getElementById('detailPrice').textContent.trim();
-    mSummaryText.textContent = parts.length ? `${parts.join(' + ')} (${carLabel})` : 'Детейлинг авто';
-    mSummaryPrice.textContent = rawPrice && rawPrice !== '—' ? rawPrice : 'Уточним';
-  } else {
-    const rawPrice = calcPrice.textContent.trim();
-    mSummaryText.textContent = serviceType.value ? serviceType.options[serviceType.selectedIndex].text : 'Клининг помещений';
-    mSummaryPrice.textContent = rawPrice && rawPrice !== '—' ? rawPrice : 'Уточним';
+    const summaryTitle = document.getElementById('orderSummaryTitle');
+const summaryMeta = document.getElementById('orderSummaryMeta');
+if (summaryTitle) {
+  summaryTitle.textContent = parts.length ? `${parts.join(' + ')} (${carLabel})` : 'Детейлинг авто';
+}
+if (summaryMeta) {
+  summaryMeta.textContent = rawPrice && rawPrice !== '-' ? rawPrice : 'Без расчёта — уточним по телефону';
+}
+} else {
+  const rawPrice = calcPrice.textContent.trim();
+  if (summaryTitle) {
+    summaryTitle.textContent = serviceType.value ? serviceType.options[serviceType.selectedIndex].text : 'Клининг помещений';
+  }
+  if (summaryMeta) {
+    summaryMeta.textContent = rawPrice && rawPrice !== '-' ? rawPrice : 'Без расчёта — уточним по телефону';
   }
 }
 
-document.querySelectorAll('#modalModes .modal-mode').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    modalMode = btn.dataset.mode;
-    syncModalModeSummary();
-  });
-});
+
 
 function openOrderModal(mode){
   modalFormWrap.style.display = 'block'; modalOk.style.display = 'none'; orderForm.reset();
   phoneErr.textContent = '';
     lastPhoneDigits = '';
-  renderSlots();
+  
   if(mode === 'consult' || mode === 'clean' || mode === 'detail'){
     modalMode = mode;
   } else {
