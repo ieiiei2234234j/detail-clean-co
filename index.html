@@ -242,6 +242,14 @@ body.is-tg-app .header{
 .quiz-reset{padding:12px 14px;border-radius:12px;border:1px solid var(--line-strong);background:#fff;font-size:12px;font-weight:700;color:var(--muted)}
 .quiz-result[hidden],.quiz-reset[hidden]{display:none}
 .quiz-opt:active{transform:scale(.98)}
+.quiz-step-swap{transition:opacity .18s cubic-bezier(.22,1,.36,1),transform .18s cubic-bezier(.22,1,.36,1);will-change:opacity,transform}
+.quiz-card.is-switching .quiz-step-swap{opacity:0;transform:translateY(6px)}
+.quiz-result{transition:opacity .22s ease,transform .22s ease}
+@media(prefers-reduced-motion:reduce){.quiz-step-swap,.quiz-result{transition:none!important}}
+.calc-reveal{display:grid;grid-template-rows:0fr;opacity:0;transform:translateY(-4px);margin-bottom:0;overflow:hidden;pointer-events:none;transition:grid-template-rows .26s cubic-bezier(.22,1,.36,1),opacity .2s ease,transform .26s cubic-bezier(.22,1,.36,1),margin-bottom .26s cubic-bezier(.22,1,.36,1)}
+.calc-reveal>div{min-height:0}
+.calc-reveal.is-open{grid-template-rows:1fr;opacity:1;transform:translateY(0);margin-bottom:14px;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){.calc-reveal{transition:none!important}}
 
 /* CALC */
 .calc{background:#fff;border:1px solid var(--line);border-radius:26px;padding:18px;box-shadow:var(--shadow-sm)}
@@ -633,8 +641,8 @@ body.is-tg-app .floating{display:none!important}
             <button type="button" class="quiz-reset" id="quizReset" hidden>Сбросить</button>
           </div>
         </div>
-        <div class="quiz-q" id="quizQuestion">Что нужно привести в порядок?</div>
-        <div class="quiz-opts" id="quizOpts"></div>
+        <div class="quiz-q quiz-step-swap" id="quizQuestion">Что нужно привести в порядок?</div>
+<div class="quiz-opts quiz-step-swap" id="quizOpts"></div>
         <div class="quiz-result" id="quizResult" hidden>
           <div>
             <b id="quizRecTitle"></b>
@@ -697,26 +705,30 @@ body.is-tg-app .floating{display:none!important}
                   <option value="industrial">Производственное помещение</option>
                 </select>
               </div>
-              <div id="roomsBlock" style="display:none">
-                <div class="field">
-                  <label>Количество комнат</label>
-                  <select id="roomsCount">
-                    <option value="1">1-комнатная</option>
-                    <option value="2">2-комнатная</option>
-                    <option value="3">3-комнатная</option>
-                    <option value="4">4-комнатная</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label>Дополнительные санузлы</label>
-                  <select id="extraBath">
-                    <option value="0">Без доп. санузла</option>
-                    <option value="1">1 дополнительный</option>
-                    <option value="2">2 дополнительных</option>
-                  </select>
-                </div>
-              </div>
-              <div id="areaBlock" style="display:none">
+              <div id="roomsBlock" class="calc-reveal">
+  <div>
+    <div class="field">
+      <label>Количество комнат</label>
+      <select id="roomsCount">
+        <option value="1">1-комнатная</option>
+        <option value="2">2-комнатная</option>
+        <option value="3">3-комнатная</option>
+        <option value="4">4-комнатная</option>
+      </select>
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label>Дополнительные санузлы</label>
+      <select id="extraBath">
+        <option value="0">Без доп. санузла</option>
+        <option value="1">1 дополнительный</option>
+        <option value="2">2 дополнительных</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div id="areaBlock" class="calc-reveal">
+  <div>
                 <div class="slider-box">
                   <div class="slider-head">
                     <label>Площадь, м²</label>
@@ -727,7 +739,7 @@ body.is-tg-app .floating{display:none!important}
                   <div class="slider-hint">Потяните ползунок или впишите площадь.</div>
                 </div>
               </div>
-
+            </div> 
               <div class="extra-wrap" id="extraWrap">
                 <div class="extra-head" id="extraHead">
                   <div><h4 style="display:inline">Нужно что-то ещё?</h4><span class="opt">Необязательно</span></div>
@@ -1117,12 +1129,23 @@ function formatHoursRange(minH, maxH){
   return `~${a}–${b} ч`;
 }
 
+function setReveal(el, open){
+  if(!el) return;
+  el.classList.toggle('is-open', open);
+  el.setAttribute('aria-hidden', String(!open));
+}
+
 function updateBlocks(){
   const s = serviceType.value;
-  if(s === 'support'){ roomsBlock.style.display='block'; areaBlock.style.display='none'; }
-  else if(s === 'windows'){ roomsBlock.style.display='none'; areaBlock.style.display='none'; extraWrap.classList.add('open'); }
-  else if(['general','repair','complex','kitchen','bathroom','express','handover','dacha'].includes(s)){ roomsBlock.style.display='none'; areaBlock.style.display='block'; }
-  else { roomsBlock.style.display='none'; areaBlock.style.display='none'; }
+  const showRooms = s === 'support';
+  const showArea = ['general','repair','complex','kitchen','bathroom','express','handover','dacha'].includes(s);
+
+  setReveal(roomsBlock, showRooms);
+  setReveal(areaBlock, showArea);
+
+  if(s === 'windows'){
+    extraWrap.classList.add('open');
+  }
   calc();
 }
 
@@ -1335,7 +1358,10 @@ function getQuizRecommendation() {
   return { title, meta };
 }
 
-function renderQuiz() {
+let quizSwitching = false;
+let quizSwapTimer = null;
+
+function renderQuizContent() {
   const step = quizSteps[quizIndex];
   if (!step) return;
 
@@ -1361,14 +1387,21 @@ function renderQuiz() {
       btn.className = 'quiz-opt' + (!quizState.completed && quizState[step.key] === opt.id ? ' active' : '');
       btn.textContent = opt.label;
       btn.addEventListener('click', () => {
+        if (quizSwitching) return;
+        optsEl.querySelectorAll('.quiz-opt').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
         quizState[step.key] = opt.id;
         quizState.completed = false;
-        if (quizIndex < quizSteps.length - 1) {
-          quizIndex++;
-        } else {
-          quizState.completed = true;
-        }
-        renderQuiz();
+
+        const nextIndex = quizIndex < quizSteps.length - 1 ? quizIndex + 1 : quizIndex;
+        const nextCompleted = quizIndex >= quizSteps.length - 1;
+
+        transitionQuiz(() => {
+          quizIndex = nextIndex;
+          quizState.completed = nextCompleted;
+          renderQuizContent();
+        });
       });
       optsEl.appendChild(btn);
     });
@@ -1386,6 +1419,33 @@ function renderQuiz() {
       resultEl.hidden = true;
     }
   }
+}
+
+function transitionQuiz(applyFn) {
+  const card = document.querySelector('#quiz .quiz-card');
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!card || reduced) {
+    applyFn();
+    return;
+  }
+
+  clearTimeout(quizSwapTimer);
+  quizSwitching = true;
+  card.classList.add('is-switching');
+
+  quizSwapTimer = setTimeout(() => {
+    applyFn();
+    requestAnimationFrame(() => {
+      card.classList.remove('is-switching');
+      quizSwapTimer = setTimeout(() => {
+        quizSwitching = false;
+      }, 190);
+    });
+  }, 130);
+}
+
+function renderQuiz() {
+  renderQuizContent();
 }
 
 document.getElementById('quizBack')?.addEventListener('click', () => {
